@@ -1,0 +1,28 @@
+recognize_eye lists an eyespace's vertices, plus a virtual marginal vertex
+for each half eye, in arrays of MAXEYE (20) entries, but it checks only the
+number of marginal vertices against MAXEYE. A bigger eyespace is written past
+the end of the arrays (vpos and the others), and clang builds with the stack
+protector then abort in genmove. The largest eye graph in eyes.db has 10
+vertices, so an eyespace over MAXEYE never matches one: it now returns 0 (no
+match) as soon as the list would outgrow the arrays.
+
+--- a/engine/optics.c
++++ b/engine/optics.c
+@@ -1235,6 +1235,8 @@
+     if (!ON_BOARD(pos2))
+       continue;
+     if (eye[pos2].origin == pos) {
++      if (eye_size >= MAXEYE)
++	return 0;
+       vpos[eye_size] = pos2;
+       marginal[eye_size] = eye[pos2].marginal;
+       if (marginal[eye_size])
+@@ -1258,6 +1260,8 @@
+       if (is_halfeye(heye, pos2)) {
+ 	neighbors[eye_size]++;      /* Increase neighbors of half eye. */
+ 	eye_size++;
++	if (eye_size >= MAXEYE)
++	  return 0;
+ 	/* Use a virtual marginal vertex for mapping purposes. We set it
+ 	 * to be at NO_MOVE so it won't accidentally count as a
+ 	 * neighbor for another vertex. Note that the half eye precedes

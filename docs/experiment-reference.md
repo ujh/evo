@@ -412,9 +412,10 @@ michi used 0.05 s (80 playouts) to 1.05 s (1200) of CPU a game; GNU Go games too
 
 ### External tools
 
-- GNU Go 3.8 needs two patches.
+- GNU Go 3.8 needs three patches.
   Without `scripts/patches/gnugo-3.8-gg-sort-empty.patch`, clang builds abort in `final_score` and during level 10 move generation; GCC builds happen to work either way.
   `scripts/patches/gnugo-3.8-superstring-libs.patch` stops `superstring_add_string` from writing liberties past its caller's array: without it, a macOS build aborted in `genmove` (`__stack_chk_fail` in `superstring_moves`) in a position from a tournament game of `even-bigger2`, generation 64, which `scripts/smoke-bot-patches.sh` replays at level 10, the level an unpinned `--level 0` reaches under `time_settings`.
+  `scripts/patches/gnugo-3.8-eye-vertices.patch` stops `recognize_eye` from listing an eyespace's vertices past its arrays of `MAXEYE` entries: without it, a macOS build aborted in `genmove` at level 10 in a position from a tournament game of `seed3-base-meta0`, generation 1214, which `scripts/smoke-bot-patches.sh` also replays.
 - When changing how external tools are built, bump `release_id` in `scripts/install-external-tools.sh` so existing installs rebuild, then run `mise run verify`.
 - The installer downloads only from the GitHub release named in `mirror_url` in `scripts/install-external-tools.sh`, never from upstream.
   `scripts/external-tools.txt` lists each archive's SHA-256 and upstream URL.
