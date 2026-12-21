@@ -4,7 +4,7 @@ GEM
     bigdecimal (4.1.4)
     csv (3.3.7)
     drb (2.2.3)
-    json (3.2.0)
+    json (3.3.1)
     mini_portile2 (2.8.9)
     minitest (6.1.0)
       drb (~> 2.0)
