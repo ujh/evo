@@ -2,9 +2,9 @@
 set -eu
 
 # Checks that GNU Go and michi-c2 keep the behaviour evo's patches give
-# them (scripts/patches/): the position that overflowed GNU Go's
-# superstring liberties replays, and the panels' pinned GNU Go levels do not
-# change with its clock; and for michi-c2, another seed gives other
+# them (scripts/patches/): the positions that overflowed GNU Go's
+# superstring liberties and its eye vertices replay, and the panels'
+# pinned GNU Go levels do not change with its clock; and for michi-c2, another seed gives other
 # moves, time commands do not change its moves, and the positions that
 # crashed it or that it refused replay. Runs locally and in CI's smoke
 # (patches) job.
@@ -55,6 +55,30 @@ if [ "$status" -ne 0 ] || answers "$scratch/gnugo-superstring" | grep -q '^?'; t
   fail "gnugo superstring replay: exit status $status: $(tail -3 "$scratch/gnugo-superstring") $(tail -3 "$scratch/gnugo-superstring.err")"
 else
   printf 'gnugo superstring replay: genmove answered %s\n' "$answer"
+fi
+
+# GNU Go with evo's patch (scripts/patches/gnugo-3.8-eye-vertices.patch):
+# the position of a tournament game (seed3-base-meta0, generation 1214) in
+# which recognize_eye listed more eye vertices than its arrays hold. GNU Go
+# at level 10 aborted in genmove there; now it answers with a move.
+moves='F6 F2 G4 J5 H6 B8 D8 B2 B6 G2 D4 F7'
+{
+  printf 'boardsize 9\nclear_board\nkomi 6.5\n'
+  color=b
+  for move in $moves; do
+    printf 'play %s %s\n' "$color" "$move"
+    if [ "$color" = b ]; then color=w; else color=b; fi
+  done
+  printf 'genmove b\nquit\n'
+} >"$scratch/gnugo-eye.in"
+status=0
+(cd "$scratch" && gnugo --mode gtp --level 10 <gnugo-eye.in >gnugo-eye 2>gnugo-eye.err) ||
+  status=$?
+answer=$(answers "$scratch/gnugo-eye" | tail -2 | head -1)
+if [ "$status" -ne 0 ] || answers "$scratch/gnugo-eye" | grep -q '^?'; then
+  fail "gnugo eye replay: exit status $status: $(tail -3 "$scratch/gnugo-eye") $(tail -3 "$scratch/gnugo-eye.err")"
+else
+  printf 'gnugo eye replay: genmove answered %s\n' "$answer"
 fi
 
 # GNU Go's level is pinned in the default panels (ruby/setup_experiment.rb,
