@@ -2,9 +2,9 @@ GEM
   remote: https://rubygems.org/
   specs:
     bigdecimal (4.1.4)
-    csv (3.3.7)
+    csv (3.4.0)
     drb (2.2.3)
-    json (3.3.1)
+    json (3.3.2)
     mini_portile2 (2.8.9)
     minitest (6.1.0)
       drb (~> 2.0)
@@ -14,10 +14,10 @@ GEM
     prism (2.1.0-x86_64-linux-gnu)
     sequel (5.111.1)
       bigdecimal
-    sqlite3 (2.10.2)
+    sqlite3 (2.11.0)
       mini_portile2 (~> 2.8.0)
-    sqlite3 (2.10.2-arm64-darwin)
-    sqlite3 (2.10.2-x86_64-linux-gnu)
+    sqlite3 (2.11.0-arm64-darwin)
+    sqlite3 (2.11.0-x86_64-linux-gnu)
     terminal-table (4.1.0)
       unicode-display_width (>= 1.1.1, < 4)
     unicode-display_width (3.3.0)
